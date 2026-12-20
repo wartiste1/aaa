@@ -26,15 +26,29 @@ static BOOL ABIsAdChannel(NSString *name) {
 static BOOL ABIsAdMethod(NSString *method) {
     if (![method isKindOfClass:[NSString class]]) return NO;
     NSString *m = method.lowercaseString;
-    static const char *keys[] = {
-        "showreward", "loadiosreward", "loadinterstitial", "showinterstitial",
-        "q_splash_show", "showsplash", "loadsplash", "showsplashad", "loadsplashad",
-        "showad", "loadad", "reloadad", "showfullscreenad", "loadfullscreenad",
+    // exact matches (short names: avoid false positives on business methods)
+    static const char *exact[] = {
+        "reloadad", "showad", "closead", "loadad",
+        "showreward", "loadsplash", "showsplash", "loadsplashad", "showsplashad",
+        "loadinterstitial", "loadinterstitial2", "loadiosrewardvideoad",
+        "q_splash_show", "resetadratio", "inittoponsdk", "clearqadxcache",
+        "updateadsswitch", "biddingresultprint",
         NULL
     };
-    for (int i = 0; keys[i]; i++) {
-        NSString *k = [NSString stringWithUTF8String:keys[i]];
-        if ([m rangeOfString:k].location != NSNotFound) return YES;
+    for (int i = 0; exact[i]; i++) {
+        NSString *k = [NSString stringWithUTF8String:exact[i]];
+        if ([m isEqualToString:k]) return YES;
+    }
+    // prefix matches (clearly ad-only namespaces)
+    static const char *pfx[] = {
+        "showsplash", "loadsplash", "showreward", "loadiosreward",
+        "loadinterstitial", "showinterstitial", "showfullscreen", "loadfullscreen",
+        "q_splash_show", "loadunionad", "showunionad",
+        NULL
+    };
+    for (int i = 0; pfx[i]; i++) {
+        NSString *k = [NSString stringWithUTF8String:pfx[i]];
+        if ([m hasPrefix:k]) return YES;
     }
     return NO;
 }
@@ -51,8 +65,10 @@ static BOOL ABHostIsAd(const char *host) {
         "yfanads.com", "yfanads.cn", "adwangmai.com", "wangmai.adsdk",
         "snssdk.com", "toutiaocloud.net", "toutiaocloud.com",
         "mon.toutiao.com", "monsetting.toutiao.com", "byteplusapi.com",
+        "pangolin-sdk-toutiao.com", "pglstatp-toutiao.com",
         "mobads", "baidustatic.com", "kuaishou.com", "kuaishou.cn", "kuaishou.top",
-        "dsp.ads.umeng.com",
+        "dsp.ads.umeng.com", "adx.ads.umeng.com",
+        "gdt.qq.com", "gdtimg.com", "adsmind.gdtimg.com", "e.qq.com", "ad.qq.com", "tanx.com",
         NULL
     };
     for (int i = 0; kws[i]; i++) {
@@ -235,5 +251,5 @@ __attribute__((constructor)) static void ABInit(void) {
         if (!ABOrig_setMethodCallHandler) ABInstallFlutterHook();
         ABInstallSafeCheckHook();
     });
-    NSLog(@"[AdBlock] dylib v2 loaded");
+    NSLog(@"[AdBlock] dylib v3 loaded");
 }
