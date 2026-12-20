@@ -1,0 +1,23 @@
+name: Build AdBlock dylib
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build arm64 iOS dylib
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64 -fobjc-arc -dynamiclib \
+            -framework Foundation \
+            -install_name @executable_path/Frameworks/AdBlock.dylib \
+            -o AdBlock.dylib AdBlock.m
+          echo "built size: $(wc -c < AdBlock.dylib) bytes"
+          file AdBlock.dylib
+          lipo -info AdBlock.dylib
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdBlock-dylib
+          path: AdBlock.dylib
+          retention-days: 1
