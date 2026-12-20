@@ -1,0 +1,7 @@
+name: Test Runner
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: macos-latest
+    steps:
+      - run: echo "HELLO_FROM_ACTIONS_$(date +%s)"
