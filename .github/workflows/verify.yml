@@ -1,0 +1,13 @@
+name: Verify AdBlock dylib
+on:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run harness
+        run: |
+          clang -fobjc-arc -dynamiclib -framework Foundation -o AdBlock_test.dylib AdBlock.m
+          clang -fobjc-arc -framework Foundation -o testmain test_main.m
+          DYLD_INSERT_LIBRARIES="$PWD/AdBlock_test.dylib" ./testmain
