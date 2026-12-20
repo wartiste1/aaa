@@ -15,6 +15,11 @@ jobs:
           echo "built size: $(wc -c < AdBlock.dylib) bytes"
           file AdBlock.dylib
           lipo -info AdBlock.dylib
+      - name: Build and run macOS harness
+        run: |
+          clang -fobjc-arc -dynamiclib -framework Foundation -o AdBlock_mac.dylib AdBlock.m
+          clang -fobjc-arc -framework Foundation -o testmain test_main.m
+          DYLD_INSERT_LIBRARIES="$PWD/AdBlock_mac.dylib" ./testmain
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
